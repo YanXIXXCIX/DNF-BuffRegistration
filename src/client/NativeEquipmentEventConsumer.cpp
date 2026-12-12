@@ -246,3 +246,16 @@ bool ShouldSkipNativeBoundEquipmentAction(std::uintptr_t manager,unsigned action
  active->owner->Calls().Trace("bound_action_skipped",slot,actionType);return true;
 }
 }
+
+namespace buffreg::client {
+std::uintptr_t NativeEventActionAttributes(std::uintptr_t manager,unsigned actionType,std::uintptr_t original)noexcept{
+ if(actionType!=35 || !active || !active->owner || !active->currentSource || !active->currentItem ||
+    manager!=active->currentItem+0x4d8 || original!=active->currentItem+0x680)return original;
+ const auto slot=active->owner->SlotOf(active->currentSource);
+ if(active->owner->PhysicallyEquipped(slot))return original;
+ const auto& target=active->currentSource->actionAttributes;
+ const bool owned=target && target.address>=0x10000 && target.address!=original;
+ active->owner->Calls().Trace(owned?"event_modifier_private":"event_modifier_rejected",slot,actionType);
+ return owned?target.address:0;
+}
+}

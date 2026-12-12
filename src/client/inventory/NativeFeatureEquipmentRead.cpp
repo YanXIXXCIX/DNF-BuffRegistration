@@ -180,7 +180,10 @@ FeatureReadCode NativeFeatureEquipmentReader::SnapshotSelectedAttributes(const C
         return FeatureReadCode::NativeFailure;
     if(getter!=0x166f010 || !CompatibleConsumers(table))return FeatureReadCode::UnsupportedObject;
     if(id!=selected.templateId || seed!=selected.qualitySeed || subtype!=static_cast<unsigned>(EquippedPosition(selected.slot)))return FeatureReadCode::ChangedDuringRead;
-    auto captured=snapshots.Capture(item+0x680);
+    // A bag item is virtually equipped afresh for each cast. Old action35 rows
+    // belong to an earlier use, whereas static rows and action templates remain.
+    auto captured=selected.place==ClientEquipmentPlace::Backpack?
+        snapshots.CaptureWithoutEventSkillRows(item+0x680):snapshots.Capture(item+0x680);
     if(captureCode)*captureCode=captured.code;
     if(captured.code!=AttributeCaptureCode::Ready)return FeatureReadCode::NativeFailure;
     void* after=nullptr;

@@ -860,7 +860,9 @@ void __fastcall OnEquipmentActionDispatch(void* manager,unsigned actionType,Nati
  const auto source=CurrentNativeEventActionSource();unsigned char bound=0;
  if(source.item && reinterpret_cast<Ptr>(manager)==source.item+0x4d8 && IdentityBlock(reinterpret_cast<Ptr>(manager)+0x2c,&bound,1) &&
   ShouldSkipNativeBoundEquipmentAction(reinterpret_cast<Ptr>(manager),actionType,bound!=0))return;
- action(manager,record,attributes);
+ const auto target=NativeEventActionAttributes(reinterpret_cast<Ptr>(manager),actionType,reinterpret_cast<Ptr>(attributes));
+ // Other native actions may legitimately receive a null attribute block.
+ if(target || !attributes)action(manager,record,reinterpret_cast<void*>(target));
 }
 Ptr equipmentActionDispatchResume=0xea4187;
 // Replaces CALL EAX + JMP next action. The saved relative bridge is not run.

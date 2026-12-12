@@ -70,6 +70,9 @@ public:
         const AttributeCopyApi api{&::buffreg::client::inventory::Construct,&CopyGuard,&::buffreg::client::inventory::Destroy,&Allocate,&Release,&ReadPointer,&WritePointer};
         return CopyOwnedAttribute(api,target,source);
     }
+    AttributeCall ClearEventSkillRows(std::uintptr_t target)override {
+        return UnaryGuard(0xa81870,target+0x44c);
+    }
     AttributeCall CopyLevelRows(std::uintptr_t target,std::uintptr_t source)override {
         return CopyNativeLevelRows({&ReadPointer,&AppendLevelRow},target+0x568,source);
     }
@@ -86,6 +89,7 @@ bool Compatible()noexcept {
     const unsigned char dtor[]{0x55,0x8b,0xec,0x6a,0xff,0x68,0x7e,0x35,0xeb,0x02};
     const unsigned char allocate[]{0x55,0x8b,0xec,0x8b,0x45,0x08,0x83,0xec};
     const unsigned char append[]{0x55,0x8b,0xec,0x6a,0xff,0x68,0x92,0x8b,0xea,0x02};
+    const unsigned char clear[]{0x55,0x8b,0xec,0x83,0xec,0x28,0x56,0x8d};
     const unsigned char release[]{0x53,0xe8,0xe2,0x37,0x0a,0x03,0xe8,0x8a};
     __try{return reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr))==0x400000 &&
         !std::memcmp(reinterpret_cast<const void*>(0x29215a0),ctor,sizeof(ctor)) &&
@@ -93,7 +97,8 @@ bool Compatible()noexcept {
         !std::memcmp(reinterpret_cast<const void*>(0x291cf80),dtor,sizeof(dtor)) &&
         !std::memcmp(reinterpret_cast<const void*>(0x423460),allocate,sizeof(allocate)) &&
         !std::memcmp(reinterpret_cast<const void*>(0x2c5f77e),release,sizeof(release)) &&
-        !std::memcmp(reinterpret_cast<const void*>(0x10883c0),append,sizeof(append));}
+        !std::memcmp(reinterpret_cast<const void*>(0x10883c0),append,sizeof(append)) &&
+        !std::memcmp(reinterpret_cast<const void*>(0xa81870),clear,sizeof(clear));}
     __except(EXCEPTION_EXECUTE_HANDLER){return false;}
 }
 }

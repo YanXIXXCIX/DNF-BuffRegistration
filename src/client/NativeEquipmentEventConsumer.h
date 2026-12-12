@@ -1,5 +1,6 @@
 #pragma once
 #include "core/CastEquipment.h"
+#include "inventory/NativeAttributeSnapshot.h"
 #include <memory>
 #include <functional>
 #include <optional>
@@ -20,6 +21,7 @@ struct HeldEventItem {
  std::shared_ptr<const NativeEventItemAccess> access;
  std::uintptr_t calculationItem=0;std::shared_ptr<const void> calculationLease;
  std::optional<unsigned char> setActive;
+ inventory::NativeAttributeSnapshot actionAttributes;
 };
 struct NativeEventProgram {
  std::uintptr_t entry=0;std::shared_ptr<const void> lease;
@@ -118,4 +120,6 @@ namespace buffreg::client {
 // Native action manager +2C is set by equipment-duration handlers. Only effect
 // handlers that consume that flag are filtered; source metadata stays native.
 bool ShouldSkipNativeBoundEquipmentAction(std::uintptr_t manager,unsigned actionType,bool equipmentBound)noexcept;
+// Zero means a matching backpack action has no safe owned target: do not write back.
+std::uintptr_t NativeEventActionAttributes(std::uintptr_t manager,unsigned actionType,std::uintptr_t original)noexcept;
 }

@@ -11,6 +11,8 @@ public:
     virtual AttributeCall Construct(std::uintptr_t)=0;
     virtual AttributeCall Copy(std::uintptr_t target,std::uintptr_t source)=0;
     // Copy a live native20B vector into the empty target attribute568 list.
+    // Clears only the copied 44C event skill-data vector; never the source.
+    virtual AttributeCall ClearEventSkillRows(std::uintptr_t){return AttributeCall::UnsupportedSource;}
     virtual AttributeCall CopyLevelRows(std::uintptr_t,std::uintptr_t){return AttributeCall::UnsupportedSource;}
     virtual AttributeCall CopyModeAdjusted(std::uintptr_t,std::uintptr_t,std::uintptr_t,unsigned){return AttributeCall::UnsupportedSource;}
     virtual AttributeCall Destroy(std::uintptr_t)=0;
@@ -33,6 +35,7 @@ public:
     NativeAttributeSnapshotter& operator=(const NativeAttributeSnapshotter&)=delete;
     AttributeCapture Capture(std::uintptr_t source);
     AttributeCapture CreateDefault();
+    AttributeCapture CaptureWithoutEventSkillRows(std::uintptr_t source);
     // Successful snapshot owns the captured rows at address+568. Publish as Rows,
     // not Attribute: only this list represents the temporary source stage.
     AttributeCapture CaptureLevelRows(std::uintptr_t sourceVector);
@@ -42,7 +45,7 @@ public:
     bool Stop() noexcept;
     AttributeSnapshotDiagnostic Diagnostic() const noexcept;
 private:
-    enum class CopyKind {Attribute,Default,LevelRows,ModeAdjusted};
+    enum class CopyKind {Attribute,Default,LevelRows,ModeAdjusted,WithoutEventSkillRows};
     AttributeCapture Make(std::uintptr_t source,CopyKind,std::uintptr_t item=0,unsigned tag=0);
 struct State;std::shared_ptr<State> state_;
 };

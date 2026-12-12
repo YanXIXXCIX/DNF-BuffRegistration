@@ -20,7 +20,9 @@ NativeEquipmentAssembly AssembleNativeEquipment(inventory::SavedCastEquipment sa
  if(actor<0x10000 || sourceSkill<0x10000 || !revision || !current.equipment.valid || !current.attributesCaptured ||
   !RegistrationSkillEnabled(current.equipment.skill) || !parameterProgram || !parameterCalls || !eventProgram || !eventCalls)return result;
  // Freeze descriptor values and their leases before any Supported callback.
- const auto parameterSources=parameterItems;const auto eventSources=eventItems;const auto originalSources=originals;
+ const auto parameterSources=parameterItems;auto eventSources=eventItems;const auto originalSources=originals;
+ // Event modifiers and parameter consumers must share this exact owned snapshot.
+ for(std::size_t i=0;i<AllSlots.size();++i)eventSources[i].actionAttributes=current.attributes[i];
  auto before=Registered(current.equipment);
  for(std::size_t i=0;i<AllSlots.size();++i)if(before[i] && ParameterSourceItem(parameterSources[i])!=eventSources[i].item){
   auto& row=current.equipment.slots[i];row.source=CastEquipmentSource::Original;row.item.reset();row.failure=CastEquipmentFailure::ReadFailed;

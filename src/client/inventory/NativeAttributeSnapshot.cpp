@@ -31,7 +31,8 @@ struct NativeAttributeSnapshotter::State {
         try{
             if(kind==CopyKind::ModeAdjusted)return ops->CopyModeAdjusted(target,source,item,tag);
             if(kind==CopyKind::LevelRows)return ops->CopyLevelRows(target,source);
-            return ops->Copy(target,source);
+            const auto copied=ops->Copy(target,source);
+            return copied==AttributeCall::Ok && kind==CopyKind::WithoutEventSkillRows?ops->ClearEventSkillRows(target):copied;
         }catch(...){return AttributeCall::CppFailure;}
     }
     bool Destroy(Block* block)noexcept {
@@ -54,6 +55,7 @@ struct NativeAttributeSnapshotter::State {
 NativeAttributeSnapshotter::NativeAttributeSnapshotter(std::shared_ptr<NativeAttributeOps> ops):state_(std::make_shared<State>(std::move(ops))){}
 NativeAttributeSnapshotter::~NativeAttributeSnapshotter(){if(!Stop()){state_->disabled=true;state_->closed=true;}}
 AttributeCapture NativeAttributeSnapshotter::Capture(std::uintptr_t source){return Make(source,CopyKind::Attribute);}
+AttributeCapture NativeAttributeSnapshotter::CaptureWithoutEventSkillRows(std::uintptr_t source){return Make(source,CopyKind::WithoutEventSkillRows);}
 AttributeCapture NativeAttributeSnapshotter::CreateDefault(){return Make(0,CopyKind::Default);}
 AttributeCapture NativeAttributeSnapshotter::CaptureLevelRows(std::uintptr_t source){return Make(source,CopyKind::LevelRows);}
 AttributeCapture NativeAttributeSnapshotter::CaptureModeAdjusted(std::uintptr_t source,std::uintptr_t item,unsigned tag){return Make(source,CopyKind::ModeAdjusted,item,tag);}
