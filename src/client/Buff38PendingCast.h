@@ -12,7 +12,7 @@ class Buff38PendingCast {
  std::shared_ptr<const Workset> work_;
  std::uint64_t sequence_=0;
  Buff38PendingPhase phase_=Buff38PendingPhase::Empty;
- bool eventStarted_=false,eventCompleted_=false,useEventStarted_=false;
+ bool eventStarted_=false,eventCompleted_=false,useEventStarted_=false,useEventCompleted_=false;
  bool Matches(std::uintptr_t actor,std::uintptr_t skill)const noexcept{return work_ && work_->actor==actor && work_->sourceSkill==skill;}
 public:
  bool CanBegin()const noexcept{return phase_==Buff38PendingPhase::Empty || phase_==Buff38PendingPhase::Accepted;}
@@ -25,8 +25,9 @@ public:
   if(sequence_==std::numeric_limits<std::uint64_t>::max()){Stop();return 0;}
   try{
    auto frozen=std::make_shared<Workset>(*input);
+   frozen->partyCast=sequence_+1;
    frozen->equipment=std::make_shared<const CastEquipmentSnapshot>(*input->equipment);
-   work_=std::move(frozen);++sequence_;phase_=Buff38PendingPhase::Preparing;eventStarted_=eventCompleted_=useEventStarted_=false;
+   work_=std::move(frozen);++sequence_;phase_=Buff38PendingPhase::Preparing;eventStarted_=eventCompleted_=useEventStarted_=useEventCompleted_=false;
    return sequence_;
   }catch(...){return 0;}
  }
@@ -47,6 +48,12 @@ public:
  void EndEvent(std::uint64_t token,bool admittedAndReturned)noexcept{
   if(token!=Token() || !eventStarted_ || eventCompleted_)return;
   if(!admittedAndReturned){Cancel();return;}eventCompleted_=true;
+ }
+ void EndUseEvent(std::uint64_t token,bool admittedAndReturned)noexcept{
+  if(token && token==Token() && useEventStarted_)useEventCompleted_=admittedAndReturned;
+ }
+ bool PartySnapshotReady(std::uint64_t token,std::uintptr_t actor,std::uintptr_t skill)const noexcept{
+  return token && token==Token() && Matches(actor,skill) && eventCompleted_ && useEventCompleted_;
  }
  void AcceptResult(std::uint64_t token,bool accepted)noexcept{
   if(!token || token!=Token())return;
@@ -76,7 +83,7 @@ public:
   if(Matches(actor,skill) && (!expectedToken || expectedToken==Token()) &&
    (phase_==Buff38PendingPhase::Completing || phase_==Buff38PendingPhase::Consumed))Cancel();
  }
- void Cancel()noexcept{work_.reset();eventStarted_=eventCompleted_=useEventStarted_=false;if(phase_!=Buff38PendingPhase::Stopped)phase_=Buff38PendingPhase::Empty;}
+ void Cancel()noexcept{work_.reset();eventStarted_=eventCompleted_=useEventStarted_=useEventCompleted_=false;if(phase_!=Buff38PendingPhase::Stopped)phase_=Buff38PendingPhase::Empty;}
  bool Stop()noexcept{Cancel();phase_=Buff38PendingPhase::Stopped;return true;}
 };
 // Acceptance adapter only: verify the actual target first, then prepare once.

@@ -131,6 +131,8 @@ inline constexpr BuffCastParameterSite BuffCastParameterSites[] = {
     {{3, 41}, 0x1febf2e, BuffReadKind::Full, 2, true},
     {{3, 41}, 0x1febf70, BuffReadKind::Full, 3, true},
     {{3, 41}, 0x19d3f45, BuffReadKind::Full, 4, true},
+    {{3, 41}, 0x1febeb5, BuffReadKind::Record, -1, true},
+    {{3, 41}, 0x1fec055, BuffReadKind::Record, -1, true},
     // Shadow Boxer reads its multiplier while building the native shadow effect.
     {{4, 35}, 0x2011bba, BuffReadKind::Simple, 3, true},
     // Falling Soul uses column 4 for intelligence and column 0 for all-skill damage.

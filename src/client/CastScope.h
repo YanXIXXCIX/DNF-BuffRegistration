@@ -27,6 +27,7 @@ struct Workset {
     // nativeSkill is the retained level-calculation object, not a parameter receiver.
     std::uintptr_t actor=0, sourceSkill=0, nativeSkill=0;
     std::uint64_t revision=0;
+    std::uint64_t partyCast=0;
     std::uint32_t level=0;
     EquipmentParameterBinding equipmentParameters;
     std::shared_ptr<const NativeEventContext> equipmentEvents;

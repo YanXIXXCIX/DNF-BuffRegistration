@@ -57,7 +57,7 @@ inline Plan Full(std::shared_ptr<const Workset> view,std::uintptr_t self,int lev
  // The sole implicit continuation is the actual +effective-level float wrapper.
  // Other nested parameter calls push an empty frame and mask the outer view.
  const auto* parent=Current();
- if(caller==0x19bfe69 && parent && state.frames[state.depth-1].simple && state.frames[state.depth-1].column==column && parent->sourceSkill==self && parent->actor==actor)
+ if(caller==0x19bfe69 && parent && state.frames[state.depth-1].simple && state.frames[state.depth-1].column==column && state.frames[state.depth-1].receiver==self && parent->actor==actor)
   return {{0,false,true,true},self,static_cast<int>(parent->level)};
  const auto* site=detail::CurrentCastSite(caller);
  const bool owned=site && site->kind==BuffReadKind::Full && site->ReadsColumn(column);
@@ -67,10 +67,15 @@ inline Plan Full(std::shared_ptr<const Workset> view,std::uintptr_t self,int lev
 }
 // Runtime admits these only within the corresponding original give callback.
 // Canonical caster/source, primary key and initial fields remain mandatory.
-inline Plan QigongGiveFull(std::shared_ptr<const Workset> view,std::uintptr_t self,int level,std::uintptr_t actor,int column)noexcept {
- if(!view || !view->equipment || !(view->equipment->skill==SkillKey{1,36} || view->equipment->skill==SkillKey{7,31}) ||
-    view->actor!=actor || view->sourceSkill!=self || column<0 || column>2)view.reset();
+inline Plan QigongGiveFull(std::shared_ptr<const Workset> view,std::uintptr_t self,int level,std::uintptr_t actor,int column,std::uintptr_t verifiedMode=0)noexcept {
+ if(!view || !view->equipment || !(view->equipment->skill==SkillKey{1,36} || view->equipment->skill==SkillKey{7,31} || view->equipment->skill==SkillKey{7,36}) ||
+    view->actor!=actor || (view->sourceSkill!=self && (!verifiedMode || self!=verifiedMode)) || column<0 || column>2)view.reset();
  auto token=Push(view,false,-1,self);return {token,self,token.admitted?static_cast<int>(view->level):level};
+}
+inline Plan WarCryNoticeClone(std::shared_ptr<const Workset> view,std::uintptr_t self,std::uintptr_t actor,std::uintptr_t verifiedClone,int column,BuffReadKind kind)noexcept {
+ if(!verifiedClone || self!=verifiedClone || !view || !view->equipment || !(view->equipment->skill==SkillKey{12,41}) || view->actor!=actor)view.reset();
+ auto token=Push(view,kind==BuffReadKind::Simple,kind==BuffReadKind::Full?-1:column,self);
+ return {token,self,token.admitted?static_cast<int>(view->level):0};
 }
 inline Plan Static(std::shared_ptr<const Workset> view,std::uintptr_t self,std::uintptr_t actor,std::uintptr_t caller,int column)noexcept {
  const auto* site=detail::CurrentCastSite(caller);
